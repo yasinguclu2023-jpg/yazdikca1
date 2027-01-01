@@ -20,12 +20,12 @@ struct TrialView: UIViewRepresentable {
                 try? await Task.sleep(for: .milliseconds(60))
             }
             NSLog("KLV %@ %@", "\(v.keyboard.view.frame)", "\(String(describing: v.keyboard.view.superview?.frame))")
-            try? await Task.sleep(for: .seconds(14))
+            try? await Task.sleep(for: .seconds(25))
             v.keyboard.bar.showTranslation("The weather is lovely today, shall we go out?")
             v.keyboard.bar.setAction(.replace)
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: .seconds(25))
             v.keyboard.bar.showCard(word: "lovely", meaning: "çok hoş", state: .canSave)
-            try? await Task.sleep(for: .seconds(10))
+            try? await Task.sleep(for: .seconds(25))
             v.keyboard.keysView(didCommit: .page(.emoji))
         }
         return v

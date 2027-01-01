@@ -32,10 +32,7 @@ jobs:
           xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
           mkdir cikti
           xcrun simctl launch $ID com.yasinguclu.yazdikca -klavyeDeneme
-          sleep 14; xcrun simctl io $ID screenshot cikti/1.png
-          sleep 9; xcrun simctl io $ID screenshot cikti/2.png
-          sleep 3; xcrun simctl ui $ID appearance dark; sleep 7; xcrun simctl io $ID screenshot cikti/3.png
-          sleep 10; xcrun simctl io $ID screenshot cikti/4.png
+          for n in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do sleep 5; xcrun simctl io $ID screenshot cikti/$n.png; done
           xcrun simctl spawn $ID launchctl list | grep -i yazdikca || true
           xcrun simctl spawn $ID log show --last 3m --style compact --predicate 'eventMessage CONTAINS "KLV "' > cikti/log.txt || true
           cp ~/Library/Logs/DiagnosticReports/*{Yazdikca,Klavye}*.ips cikti/ 2>/dev/null || true

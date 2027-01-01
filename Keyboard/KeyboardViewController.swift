@@ -362,7 +362,9 @@ final class KeyboardViewController: UIInputViewController {
         lastCorrection = nil
         guard settings.autocorrect, textDocumentProxy.autocorrectionType != .no, after.first?.isLetter != true else { return }
         let word = TextTools.currentWord(before: before)
-        guard let fixed = corrector.correction(for: word, direction: direction) else { return }
+        guard let fixed = corrector.correction(
+            for: word, direction: direction,
+            startsSentence: TextTools.wantsCapital(before: String(before.dropLast(word.count)), style: .sentences)) else { return }
         for _ in 0..<word.count { textDocumentProxy.deleteBackward() }
         textDocumentProxy.insertText(fixed)
         lastCorrection = (word, fixed)
