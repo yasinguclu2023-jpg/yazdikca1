@@ -1,3 +1,6 @@
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 enum KeyPage: Equatable, Hashable { case letters, numbers, symbols, emoji }
