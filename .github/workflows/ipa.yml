@@ -6,7 +6,12 @@ permissions:
   contents: write
 jobs:
   build:
-    runs-on: macos-26
+    # Mac sunucuları dolu olabildiği için iki ayrı grupta denenir.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26-intel, macos-26]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -35,4 +40,4 @@ jobs:
       - name: Yayınla
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "v1.${{ github.run_number }}" Yazdikca.ipa --title "Yazdıkça 1.${{ github.run_number }}" --notes "Yazdikca.ipa dosyasını indirip Sideloadly ile kur."
+        run: gh release view "v1.${{ github.run_number }}" >/dev/null 2>&1 || gh release create "v1.${{ github.run_number }}" Yazdikca.ipa --target "$GITHUB_SHA" --title "Yazdıkça 1.${{ github.run_number }}" --notes "Yazdikca.ipa dosyasını indirip Sideloadly ile kur."
