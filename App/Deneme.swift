@@ -12,12 +12,14 @@ struct TrialView: UIViewRepresentable {
         v.font = .systemFont(ofSize: 24)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
+            v.keyboard.view.translatesAutoresizingMaskIntoConstraints = false
             v.becomeFirstResponder()
             try? await Task.sleep(for: .seconds(2))
             for c in "bugun hava cok guzel disari cikalim mi" {
                 v.keyboard.keysView(didCommit: c == " " ? .space : .char(String(c)))
                 try? await Task.sleep(for: .milliseconds(60))
             }
+            NSLog("KLV %@ %@", "\(v.keyboard.view.frame)", "\(String(describing: v.keyboard.view.superview?.frame))")
             try? await Task.sleep(for: .seconds(14))
             v.keyboard.bar.showTranslation("The weather is lovely today, shall we go out?")
             v.keyboard.bar.setAction(.replace)

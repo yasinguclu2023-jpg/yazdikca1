@@ -53,6 +53,7 @@ final class KeyboardViewController: UIInputViewController {
         emojiView.delegate = self
         emojiView.isHidden = true
         for child in [bar, emojiView, keysView] as [UIView] { view.addSubview(child) }
+        inputView?.allowsSelfSizing = true
         let constraint = view.heightAnchor.constraint(equalToConstant: 270)
         constraint.priority = UILayoutPriority(999)
         constraint.isActive = true

@@ -42,6 +42,9 @@ expect(TextTools.currentWord(before: "ben geliyo"), "geliyo", "current"); expect
 expect(TextTools.wordDeleteCount(before: "ben geldim "), 7, "kelime sil"); expect(TextTools.wordDeleteCount(before: ""), 1, "kelime sil boş")
 expect(TextTools.wantsPeriod(before: "tamam "), true, "çift boşluk"); expect(TextTools.wantsPeriod(before: "tamam. "), false, "çift boşluk nokta"); expect(TextTools.wantsPeriod(before: " "), false, "çift boşluk baş")
 
+expect(TextTools.turkishVariants(of: "disari").contains("dışarı"), true, "disari"); expect(TextTools.turkishVariants(of: "bugun").contains("bugün"), true, "bugun")
+expect(TextTools.turkishVariants(of: "elma"), [], "varyant yok")
+
 // Tekrar
 let now = Date(timeIntervalSince1970: 1_800_000_000)
 var w = SavedWord(english: "Meeting", turkish: "toplantı", sentence: "x", now: now)

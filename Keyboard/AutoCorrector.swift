@@ -24,8 +24,20 @@ final class AutoCorrector {
         let wrong = checker.rangeOfMisspelledWord(in: word, range: range, startingAt: 0, wrap: false, language: language)
         guard wrong.location != NSNotFound else { return nil }
         let guesses = checker.guesses(forWordRange: range, in: word, language: language) ?? []
+        if direction == .trToEn {
+            let known = TextTools.turkishVariants(of: word.lowercased(with: locale)).filter { isKnown($0, language) }
+            // Birden çok anlamlı hâli varsa sözlüğün öne koyduğu seçilir.
+            if let pick = known.count == 1 ? known.first : guesses.first(where: known.contains) {
+                return TextTools.matchCase(of: word, to: pick, locale: locale)
+            }
+        }
         guard let guess = guesses.prefix(4).first(where: { TextTools.isSafeCorrection(typed: word, guess: $0, locale: locale) }) else { return nil }
         return TextTools.matchCase(of: word, to: guess, locale: locale)
+    }
+
+    private func isKnown(_ word: String, _ language: String) -> Bool {
+        checker.rangeOfMisspelledWord(in: word, range: NSRange(location: 0, length: word.utf16.count),
+                                      startingAt: 0, wrap: false, language: language).location == NSNotFound
     }
 
     /// Kullanıcı düzeltmeyi geri aldı; bu kelimeye bir daha dokunma.

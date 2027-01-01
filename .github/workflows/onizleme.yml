@@ -33,6 +33,7 @@ jobs:
           sleep 3; xcrun simctl ui $ID appearance dark; sleep 7; xcrun simctl io $ID screenshot cikti/3.png
           sleep 10; xcrun simctl io $ID screenshot cikti/4.png
           xcrun simctl spawn $ID launchctl list | grep -i yazdikca || true
+          xcrun simctl spawn $ID log show --last 3m --style compact --predicate 'eventMessage CONTAINS "KLV "' > cikti/log.txt || true
           cp ~/Library/Logs/DiagnosticReports/*{Yazdikca,Klavye}*.ips cikti/ 2>/dev/null || true
       - if: always()
         run: |
