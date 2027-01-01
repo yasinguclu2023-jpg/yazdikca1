@@ -1,0 +1,2 @@
+Timestamp               Ty Process[PID:TID]
+2027-01-01 15:05:43.334 Df log[40253:0] [com.apple.log:] log run noninteractively, parent: 33276 (launchd_sim), args: 'log' 'show' '--last' '3m' '--style' 'compact' '--predicate' 'eventMessage CONTAINS "KLV "'
