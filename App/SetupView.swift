@@ -7,6 +7,7 @@ struct SetupView: View {
     @State private var download: TranslationSession.Configuration?
     @State private var remindersAllowed = false
     @State private var trial = ""
+    @FocusState private var trialFocused: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -30,6 +31,7 @@ struct SetupView: View {
                     }
                     TextField("Burada dene: bugün hava çok güzel", text: $trial, axis: .vertical)
                         .lineLimit(1...4)
+                        .focused($trialFocused)
                 } header: {
                     Text("Kurulum")
                 } footer: {
@@ -67,6 +69,14 @@ struct SetupView: View {
                 await checkLanguages()
             }
             .task {
+                #if DEBUG
+                // Sanal telefonda klavyeyi kendiliğinden açan deneme.
+                if ProcessInfo.processInfo.arguments.contains("-klavyeDeneme") {
+                    trial = "bugün hava çok güzel"
+                    try? await Task.sleep(for: .seconds(2))
+                    trialFocused = true
+                }
+                #endif
                 remindersAllowed = await Reminders.isAllowed()
                 // İndirme ve klavye açma iOS'ta gerçekleşir; sonucu ekrana yansıtmak için bakar.
                 while !Task.isCancelled {
