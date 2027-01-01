@@ -1,0 +1,63 @@
+name: Yazdikca
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_LANGUAGE: tr
+    CODE_SIGNING_ALLOWED: "NO"
+    CODE_SIGNING_REQUIRED: "NO"
+targets:
+  Yazdikca:
+    type: application
+    platform: iOS
+    sources: [App, Core, Platform]
+    dependencies:
+      - target: Klavye
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yasinguclu.yazdikca
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: Config/App-Info.plist
+      properties:
+        CFBundleDisplayName: Yazdıkça
+        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+  Klavye:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Core, Platform]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.yasinguclu.yazdikca.klavye
+        APPLICATION_EXTENSION_API_ONLY: "YES"
+    info:
+      path: Config/Klavye-Info.plist
+      properties:
+        CFBundleDisplayName: Yazdıkça
+        CFBundleDevelopmentRegion: tr
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: tr-TR
+            RequestsOpenAccess: true
+schemes:
+  Yazdikca:
+    build:
+      targets:
+        Yazdikca: all

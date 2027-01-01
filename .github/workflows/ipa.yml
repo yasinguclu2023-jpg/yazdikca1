@@ -1,0 +1,38 @@
+name: IPA
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mantık testleri
+        run: swiftc -swift-version 5 Core/*.swift Tests/main.swift -o "$RUNNER_TEMP/tests" && "$RUNNER_TEMP/tests"
+      - name: Projeyi oluştur
+        run: brew install xcodegen && xcodegen generate
+      - name: Derle
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project Yazdikca.xcodeproj -scheme Yazdikca -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning:|BUILD" || { tail -60 build.log; exit 1; }
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: IPA paketle
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Yazdikca.app Payload/
+          APP=Payload/Yazdikca.app
+          codesign -f -s - --entitlements Config/Yazdikca.entitlements "$APP/PlugIns/Klavye.appex"
+          codesign -f -s - --entitlements Config/Yazdikca.entitlements "$APP"
+          codesign -d --entitlements - "$APP/PlugIns/Klavye.appex"
+          zip -qry Yazdikca.ipa Payload
+          ls -lh Yazdikca.ipa
+      - name: Yayınla
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v1.${{ github.run_number }}" Yazdikca.ipa --title "Yazdıkça 1.${{ github.run_number }}" --notes "Yazdikca.ipa dosyasını indirip Sideloadly ile kur."

@@ -1,0 +1,7 @@
+build/
+build.log
+Payload/
+*.ipa
+*.xcodeproj/
+Config/*-Info.plist
+.DS_Store
