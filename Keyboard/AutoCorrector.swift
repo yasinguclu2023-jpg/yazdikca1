@@ -4,7 +4,7 @@ import UIKit
 @MainActor
 final class AutoCorrector {
     private let checker = UITextChecker()
-    private var ignored = Set(UserDefaults.standard.stringArray(forKey: "ignoredWords") ?? [])
+    private var ignored = Set(UserDefaults.standard.stringArray(forKey: "ignoredWords") ?? ["yasin"])
 
     private static let languages: [Direction: String] = {
         var found: [Direction: String] = [:]
@@ -15,17 +15,32 @@ final class AutoCorrector {
         return found
     }()
 
-    func correction(for word: String, direction: Direction) -> String? {
+    /// Cümle ortasında büyük harfle başlayan kelime özel isim sayılır, ona dokunulmaz.
+    func correction(for typed: String, direction: Direction, startsSentence: Bool) -> String? {
         let locale = direction.sourceLocale
-        guard word.count >= 3, word != word.uppercased(with: locale),
-              !ignored.contains(word.lowercased(with: locale)),
+        if typed.first?.isUppercase == true && !startsSentence { return nil }
+        guard typed != typed.uppercased(with: locale) else { return nil }
+        let word = typed.lowercased(with: locale)
+        guard word.count >= 3, !ignored.contains(word),
               let language = Self.languages[direction] else { return nil }
         let range = NSRange(location: 0, length: word.utf16.count)
         let wrong = checker.rangeOfMisspelledWord(in: word, range: range, startingAt: 0, wrap: false, language: language)
         guard wrong.location != NSNotFound else { return nil }
         let guesses = checker.guesses(forWordRange: range, in: word, language: language) ?? []
+        if direction == .trToEn {
+            let known = TextTools.turkishVariants(of: word).filter { isKnown($0, language) }
+            // Birden çok anlamlı hâli varsa sözlüğün öne koyduğu seçilir.
+            if let pick = known.count == 1 ? known.first : guesses.first(where: known.contains) {
+                return TextTools.matchCase(of: typed, to: pick, locale: locale)
+            }
+        }
         guard let guess = guesses.prefix(4).first(where: { TextTools.isSafeCorrection(typed: word, guess: $0, locale: locale) }) else { return nil }
-        return TextTools.matchCase(of: word, to: guess, locale: locale)
+        return TextTools.matchCase(of: typed, to: guess, locale: locale)
+    }
+
+    private func isKnown(_ word: String, _ language: String) -> Bool {
+        checker.rangeOfMisspelledWord(in: word, range: NSRange(location: 0, length: word.utf16.count),
+                                      startingAt: 0, wrap: false, language: language).location == NSNotFound
     }
 
     /// Kullanıcı düzeltmeyi geri aldı; bu kelimeye bir daha dokunma.

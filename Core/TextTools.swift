@@ -100,6 +100,19 @@ enum TextTools {
         return String(s.map { map[$0] ?? $0 })
     }
 
+    /// "disari" → "dışarı" gibi, Türkçe harfleri eksik yazılmış kelimenin olası hâlleri.
+    static func turkishVariants(of word: String) -> [String] {
+        let pairs: [Character: Character] = ["c": "ç", "g": "ğ", "i": "ı", "o": "ö", "s": "ş", "u": "ü"]
+        let letters = Array(word)
+        let spots = letters.indices.filter { pairs[letters[$0]] != nil }
+        guard !spots.isEmpty, spots.count <= 7 else { return [] }
+        return (1..<(1 << spots.count)).map { mask in
+            var copy = letters
+            for (bit, spot) in spots.enumerated() where mask & (1 << bit) != 0 { copy[spot] = pairs[letters[spot]]! }
+            return String(copy)
+        }
+    }
+
     /// Öneri kullanıcıyı şaşırtmayacak kadar yakın mı?
     /// Türkçe karakter eksikleri (cok → çok) her zaman, tek harf hataları yalnızca
     /// uzun kelimelerde düzeltilir; "slm", "nbr" gibi kısaltmalara dokunulmaz.

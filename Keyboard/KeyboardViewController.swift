@@ -2,7 +2,7 @@ import AudioToolbox
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    private let bar = TranslationBar()
+    let bar = TranslationBar()
     private let keysView = KeysView()
     private let emojiView = EmojiView()
     private let translator = Translator()
@@ -53,6 +53,7 @@ final class KeyboardViewController: UIInputViewController {
         emojiView.delegate = self
         emojiView.isHidden = true
         for child in [bar, emojiView, keysView] as [UIView] { view.addSubview(child) }
+        inputView?.allowsSelfSizing = true
         let constraint = view.heightAnchor.constraint(equalToConstant: 270)
         constraint.priority = UILayoutPriority(999)
         constraint.isActive = true
@@ -361,7 +362,9 @@ final class KeyboardViewController: UIInputViewController {
         lastCorrection = nil
         guard settings.autocorrect, textDocumentProxy.autocorrectionType != .no, after.first?.isLetter != true else { return }
         let word = TextTools.currentWord(before: before)
-        guard let fixed = corrector.correction(for: word, direction: direction) else { return }
+        guard let fixed = corrector.correction(
+            for: word, direction: direction,
+            startsSentence: TextTools.wantsCapital(before: String(before.dropLast(word.count)), style: .sentences)) else { return }
         for _ in 0..<word.count { textDocumentProxy.deleteBackward() }
         textDocumentProxy.insertText(fixed)
         lastCorrection = (word, fixed)
