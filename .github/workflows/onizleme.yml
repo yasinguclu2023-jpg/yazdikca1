@@ -22,11 +22,17 @@ jobs:
           xcrun simctl install $ID $APP
           xcrun simctl spawn $ID defaults write -g AppleKeyboards -array com.yasinguclu.yazdikca.klavye
           xcrun simctl spawn $ID defaults write com.apple.Preferences KeyboardsCurrentAndNext -array com.yasinguclu.yazdikca.klavye
+          xcrun simctl spawn $ID defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl spawn $ID defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true
+          xcrun simctl spawn $ID defaults read -g AppleKeyboards
           xcrun simctl shutdown $ID; xcrun simctl boot $ID; xcrun simctl bootstatus $ID -b | tail -1
           mkdir cikti
           xcrun simctl launch $ID com.yasinguclu.yazdikca -klavyeDeneme
           sleep 25; xcrun simctl io $ID screenshot cikti/1.png
           xcrun simctl ui $ID appearance dark; sleep 4; xcrun simctl io $ID screenshot cikti/2.png
+          xcrun simctl spawn $ID log show --last 2m --style compact --predicate 'eventMessage CONTAINS[c] "klavye"' | tail -25 > cikti/log.txt || true
+          xcrun simctl spawn $ID pluginkit -mv 2>&1 | grep -i yazdikca >> cikti/log.txt || true
+          ps aux | grep -i Klavye.appex >> cikti/log.txt || true
           xcrun simctl spawn $ID launchctl list | grep -i yazdikca || true
           cp ~/Library/Logs/DiagnosticReports/*{Yazdikca,Klavye}*.ips cikti/ 2>/dev/null || true
       - if: always()
