@@ -2,7 +2,7 @@ import AudioToolbox
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    private let bar = TranslationBar()
+    let bar = TranslationBar()
     private let keysView = KeysView()
     private let emojiView = EmojiView()
     private let translator = Translator()

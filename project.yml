@@ -16,7 +16,7 @@ targets:
   Yazdikca:
     type: application
     platform: iOS
-    sources: [App, Core, Platform]
+    sources: [App, Core, Platform, Keyboard]
     dependencies:
       - target: Klavye
     settings:

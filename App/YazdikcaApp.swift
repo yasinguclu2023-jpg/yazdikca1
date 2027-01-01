@@ -9,7 +9,7 @@ struct YazdikcaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            Group { if ProcessInfo.processInfo.arguments.contains("-klavyeDeneme") { TrialView().padding(.top, 60) } else { RootView() } }
                 .environment(model)
                 .tint(Color.accentColor)
                 .environment(\.locale, Locale(identifier: "tr_TR"))
